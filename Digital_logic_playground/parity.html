@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parity Generator & Checker | DLP</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #071426;
+    color: white;
+    padding: 25px;
+}
+
+.container {
+    max-width: 850px;
+    margin: auto;
+}
+
+.back {
+    color: #62b5ff;
+    text-decoration: none;
+}
+
+header {
+    text-align: center;
+    margin: 30px 0;
+}
+
+h1 {
+    color: #62b5ff;
+    margin-bottom: 10px;
+}
+
+.card {
+    background: #10243e;
+    padding: 25px;
+    border: 1px solid #24496f;
+    border-radius: 14px;
+    margin-bottom: 22px;
+}
+
+h2 {
+    color: #62b5ff;
+    margin-bottom: 15px;
+}
+
+label {
+    display: block;
+    margin: 15px 0 8px;
+}
+
+input, select {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    background: #eaf4ff;
+    color: #071426;
+}
+
+button {
+    padding: 12px 22px;
+    margin-top: 18px;
+    background: #168cff;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+button:hover {
+    background: #006bd6;
+}
+
+.result {
+    margin-top: 20px;
+    padding: 18px;
+    background: #071426;
+    border: 1px solid #168cff;
+    border-radius: 10px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.good {
+    color: #42e69b;
+    font-weight: bold;
+}
+
+.bad {
+    color: #ff7777;
+    font-weight: bold;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    text-align: center;
+}
+
+th, td {
+    padding: 12px;
+    border: 1px solid #365574;
+}
+
+th {
+    color: #62b5ff;
+    background: #173453;
+}
+
+p {
+    color: #c5d9ee;
+    line-height: 1.6;
+}
+
+@media(max-width: 500px) {
+    body {
+        padding: 15px;
+    }
+
+    .card {
+        padding: 17px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<a href="index.html" class="back">← Back to Home</a>
+
+<header>
+<h1>Parity Generator & Checker</h1>
+<p>Understand error detection using even and odd parity.</p>
+</header>
+
+<div class="card">
+
+<h2>1. Parity Generator</h2>
+
+<label>Enter Binary Data</label>
+<input type="text" id="binary" placeholder="Example: 1011">
+
+<label>Select Parity Type</label>
+<select id="parityType">
+<option value="even">Even Parity</option>
+<option value="odd">Odd Parity</option>
+</select>
+
+<button onclick="generateParity()">Generate Parity</button>
+
+<div class="result" id="generateResult">
+Result will appear here.
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>2. Parity Checker</h2>
+
+<label>Enter Received Data (including parity bit)</label>
+<input type="text" id="received" placeholder="Example: 10110">
+
+<label>Select Parity Type</label>
+<select id="checkType">
+<option value="even">Even Parity</option>
+<option value="odd">Odd Parity</option>
+</select>
+
+<button onclick="checkParity()">Check Parity</button>
+
+<div class="result" id="checkResult">
+Checking result will appear here.
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>3. Understanding Parity</h2>
+
+<p>
+<b>Even Parity:</b> The total number of 1s,
+including the parity bit, must be even.
+</p>
+
+<br>
+
+<p>
+<b>Odd Parity:</b> The total number of 1s,
+including the parity bit, must be odd.
+</p>
+
+<br>
+
+<p>
+Parity is a simple error detection technique
+used in digital communication systems.
+</p>
+
+</div>
+
+<div class="card">
+
+<h2>4. Parity Truth Table</h2>
+
+<table>
+<tr>
+<th>Data</th>
+<th>Number of 1s</th>
+<th>Even Parity Bit</th>
+<th>Odd Parity Bit</th>
+</tr>
+<tr><td>00</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><td>01</td><td>1</td><td>1</td><td>0</td></tr>
+<tr><td>10</td><td>1</td><td>1</td><td>0</td></tr>
+<tr><td>11</td><td>2</td><td>0</td><td>1</td></tr>
+</table>
+
+</div>
+
+</div>
+
+<script>
+
+function generateParity() {
+
+    let data = document.getElementById("binary").value.trim();
+    let type = document.getElementById("parityType").value;
+    let result = document.getElementById("generateResult");
+
+    if (!/^[01]+$/.test(data)) {
+        result.innerHTML = '<span class="bad">Please enter valid binary data.</span>';
+        return;
+    }
+
+    let count = [...data].filter(bit => bit === "1").length;
+
+    let parityBit;
+
+    if (type === "even") {
+        parityBit = count % 2;
+    } else {
+        parityBit = count % 2 === 0 ? 1 : 0;
+    }
+
+    let transmitted = data + parityBit;
+
+    result.innerHTML = `
+        <h3 class="good">Parity Generated Successfully!</h3>
+        <p>Original Data: <b>${data}</b></p>
+        <p>Number of 1s: <b>${count}</b></p>
+        <p>Parity Type: <b>${type.toUpperCase()}</b></p>
+        <p>Parity Bit: <b>${parityBit}</b></p>
+        <p>Transmitted Data: <b>${transmitted}</b></p>
+    `;
+}
+
+function checkParity() {
+
+    let data = document.getElementById("received").value.trim();
+    let type = document.getElementById("checkType").value;
+    let result = document.getElementById("checkResult");
+
+    if (!/^[01]+$/.test(data)) {
+        result.innerHTML = '<span class="bad">Please enter valid binary data.</span>';
+        return;
+    }
+
+    let count = [...data].filter(bit => bit === "1").length;
+
+    let valid;
+
+    if (type === "even") {
+        valid = count % 2 === 0;
+    } else {
+        valid = count % 2 === 1;
+    }
+
+    if (valid) {
+        result.innerHTML = `
+            <h3 class="good">✓ No parity error detected!</h3>
+            <p>Received Data: <b>${data}</b></p>
+            <p>Number of 1s: <b>${count}</b></p>
+            <p>Parity Type: <b>${type.toUpperCase()}</b></p>
+        `;
+    } else {
+        result.innerHTML = `
+            <h3 class="bad">✗ Parity Error Detected!</h3>
+            <p>Received Data: <b>${data}</b></p>
+            <p>Number of 1s: <b>${count}</b></p>
+            <p>The received data does not satisfy ${type} parity.</p>
+        `;
+    }
+}
+
+</script>
+
+</body>
+</html>

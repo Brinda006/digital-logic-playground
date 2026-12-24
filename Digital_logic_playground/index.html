@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Logic Playground</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #071426;
+    color: white;
+}
+
+nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px 8%;
+    background: #10243d;
+    border-bottom: 1px solid #294361;
+}
+
+.logo {
+    font-size: 21px;
+    font-weight: bold;
+    color: #7dd3fc;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin-left: 22px;
+    font-size: 14px;
+}
+
+nav a:hover {
+    color: #38bdf8;
+}
+
+.hero {
+    text-align: center;
+    padding: 85px 20px 75px;
+    background: linear-gradient(135deg, #10243d, #071426);
+}
+
+.hero h1 {
+    font-size: clamp(30px, 5vw, 48px);
+    margin-bottom: 18px;
+}
+
+.hero h1 span {
+    color: #38bdf8;
+}
+
+.hero p {
+    max-width: 650px;
+    margin: auto;
+    color: #b6c8dc;
+    line-height: 1.7;
+    font-size: 16px;
+}
+
+.hero button {
+    margin-top: 28px;
+    padding: 14px 28px;
+    background: #38bdf8;
+    border: none;
+    border-radius: 8px;
+    color: #071426;
+    font-weight: bold;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.hero button:hover {
+    background: #7dd3fc;
+}
+
+.section {
+    padding: 65px 8%;
+}
+
+.section-title {
+    text-align: center;
+    margin-bottom: 12px;
+    font-size: 30px;
+}
+
+.section-subtitle {
+    text-align: center;
+    color: #a9bdd5;
+    margin-bottom: 35px;
+    line-height: 1.6;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 22px;
+}
+
+.feature-card {
+    background: #10243d;
+    border: 1px solid #294361;
+    padding: 25px;
+    border-radius: 14px;
+    transition: 0.3s;
+    display: flex;
+    flex-direction: column;
+}
+
+.feature-card:hover {
+    transform: translateY(-6px);
+    border-color: #38bdf8;
+    box-shadow: 0 8px 25px rgba(56, 189, 248, 0.10);
+}
+
+.card-icon {
+    font-size: 32px;
+    margin-bottom: 15px;
+}
+
+.feature-card h3 {
+    color: #7dd3fc;
+    font-size: 19px;
+    margin-bottom: 12px;
+}
+
+.feature-card p {
+    color: #b6c8dc;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 20px;
+    flex-grow: 1;
+}
+
+.card-btn {
+    display: inline-block;
+    width: fit-content;
+    padding: 10px 17px;
+    background: #38bdf8;
+    color: #071426;
+    text-decoration: none;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.card-btn:hover {
+    background: #7dd3fc;
+}
+
+.about {
+    background: #10243d;
+    text-align: center;
+}
+
+.about p {
+    max-width: 750px;
+    margin: 20px auto 0;
+    color: #b6c8dc;
+    line-height: 1.9;
+}
+
+footer {
+    padding: 25px;
+    text-align: center;
+    color: #8198b3;
+    border-top: 1px solid #294361;
+    font-size: 14px;
+}
+
+@media(max-width: 600px) {
+    nav {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    nav a {
+        margin: 0 7px;
+    }
+
+    .section {
+        padding: 45px 6%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+<nav>
+    <div class="logo">⚡ Digital Logic Playground</div>
+
+    <div>
+        <a href="index.html">Home</a>
+        <a href="#explore">Explore</a>
+        <a href="#about">About</a>
+    </div>
+</nav>
+
+<!-- HERO SECTION -->
+<section class="hero">
+
+    <h1>Welcome to <span>Digital Logic Playground</span></h1>
+
+    <p>
+        Learn digital electronics in an interactive way.
+        Explore logic gates, solve Boolean expressions,
+        experiment with circuits and practice digital logic concepts.
+    </p>
+
+    <button onclick="document.getElementById('explore').scrollIntoView({behavior:'smooth'})">
+        Explore Labs →
+    </button>
+
+</section>
+
+<!-- EXPLORE SECTION -->
+<section class="section" id="explore">
+
+    <h2 class="section-title">Explore Our Labs</h2>
+
+    <p class="section-subtitle">
+        Choose a lab and start learning through practical experiments.
+    </p>
+
+    <div class="cards">
+
+        <!-- LOGIC GATES -->
+        <div class="feature-card">
+            <div class="card-icon">🔌</div>
+            <h3>Logic Gates Lab</h3>
+            <p>
+                Explore AND, OR, NOT, NAND, NOR, XOR and XNOR gates
+                with interactive inputs and truth tables.
+            </p>
+            <a href="gates.html" class="card-btn">Explore Lab →</a>
+        </div>
+
+        <!-- BOOLEAN SOLVER -->
+        <div class="feature-card">
+            <div class="card-icon">🧮</div>
+            <h3>Boolean Solver</h3>
+            <p>
+                Enter Boolean expressions, generate truth tables
+                and evaluate logical expressions.
+            </p>
+            <a href="boolean.html" class="card-btn">Explore Lab →</a>
+        </div>
+
+        <!-- K MAP -->
+        <div class="feature-card">
+            <div class="card-icon">🗺️</div>
+            <h3>K-Map Solver</h3>
+            <p>
+                Explore Karnaugh maps and work with
+                minterms and Boolean expressions.
+            </p>
+            <a href="kmap.html" class="card-btn">Explore Lab →</a>
+        </div>
+
+        <!-- CODE CONVERTER -->
+        <div class="feature-card">
+            <div class="card-icon">🔄</div>
+            <h3>Code Converter Lab</h3>
+            <p>
+                Convert Binary, Gray, BCD, Excess-3
+                and Decimal number systems.
+            </p>
+            <a href="converter.html" class="card-btn">Explore Lab →</a>
+        </div>
+
+        <!-- PRACTICE -->
+        <div class="feature-card">
+            <div class="card-icon">📝</div>
+            <h3>Practice Quiz</h3>
+            <p>
+                Test your digital electronics knowledge
+                with interactive multiple-choice questions.
+            </p>
+            <a href="practice.html" class="card-btn">Explore Lab →</a>
+        </div>
+
+        <!-- PARITY -->
+        <div class="feature-card">
+            <div class="card-icon">⚖️</div>
+            <h3>Parity Generator & Checker</h3>
+            <p>
+                Generate even and odd parity bits
+                and check received binary data for errors.
+            </p>
+            <a href="parity.html" class="card-btn">Explore Lab →</a>
+        </div>
+
+        <!-- COMPARATOR -->
+        <div class="feature-card">
+            <div class="card-icon">🔍</div>
+            <h3>Digital Comparator</h3>
+            <p>
+                Compare two binary numbers and find
+                whether A is greater than, equal to or less than B.
+            </p>
+            <a href="comparator.html" class="card-btn">Explore Lab →</a>
+        </div>
+
+        <!-- ADDER SUBTRACTOR -->
+        <div class="feature-card">
+            <div class="card-icon">➕</div>
+            <h3>Adder & Subtractor Lab</h3>
+            <p>
+                Experiment with half adders, full adders,
+                half subtractors and full subtractors.
+            </p>
+            <a href="adder.html" class="card-btn">Explore Lab →</a>
+        </div>
+
+        <!-- CIRCUIT BUILDER -->
+        <div class="feature-card">
+            <div class="card-icon">⚡</div>
+            <h3>Circuit Builder Lab</h3>
+            <p>
+                Build simple logic circuits by selecting
+                gates, changing inputs and observing outputs.
+            </p>
+            <a href="circuit.html" class="card-btn">Explore Lab →</a>
+        </div>
+
+    </div>
+</section>
+
+<!-- ABOUT SECTION -->
+<section class="section about" id="about">
+
+    <h2 class="section-title">About This Project</h2>
+
+    <p>
+        Digital Logic Playground is an interactive learning platform
+        designed to make digital electronics easier and more interesting.
+        It brings together important concepts of digital logic through
+        simple experiments, truth tables, converters, quizzes and
+        circuit-building activities.
+
+        <br><br>
+
+        Built with HTML, CSS and JavaScript
+        for students who love learning by doing.
+    </p>
+
+</section>
+
+<!-- FOOTER -->
+<footer>
+    <p>⚡ Digital Logic Playground</p>
+    <p>Learn • Experiment • Build • Explore</p>
+</footer>
+
+</body>
+</html>

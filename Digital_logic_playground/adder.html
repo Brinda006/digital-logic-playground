@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adder & Subtractor Lab | DLP</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #071426;
+    color: white;
+    padding: 25px;
+}
+
+.container {
+    max-width: 900px;
+    margin: auto;
+}
+
+.back {
+    color: #62b5ff;
+    text-decoration: none;
+}
+
+header {
+    text-align: center;
+    margin: 30px 0;
+}
+
+h1, h2 {
+    color: #62b5ff;
+}
+
+header p, .card p {
+    color: #c5d9ee;
+    line-height: 1.6;
+    margin-top: 10px;
+}
+
+.card {
+    background: #10243e;
+    padding: 25px;
+    border: 1px solid #24496f;
+    border-radius: 14px;
+    margin-bottom: 22px;
+}
+
+label {
+    display: block;
+    margin: 15px 0 8px;
+}
+
+select {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    background: #eaf4ff;
+    color: #071426;
+}
+
+button {
+    padding: 12px 22px;
+    margin: 8px 5px 0 0;
+    background: #168cff;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+button:hover {
+    background: #006bd6;
+}
+
+.result {
+    margin-top: 20px;
+    padding: 20px;
+    background: #071426;
+    border: 1px solid #168cff;
+    border-radius: 10px;
+    line-height: 2;
+}
+
+.outputs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.output-box {
+    background: #173453;
+    padding: 20px;
+    text-align: center;
+    border-radius: 10px;
+    border: 1px solid #365574;
+}
+
+.output-box h3 {
+    font-size: 16px;
+    margin-bottom: 10px;
+}
+
+.output-box strong {
+    font-size: 30px;
+    color: #62b5ff;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 18px;
+    text-align: center;
+}
+
+th, td {
+    padding: 11px;
+    border: 1px solid #365574;
+}
+
+th {
+    color: #62b5ff;
+    background: #173453;
+}
+
+.truth-table {
+    overflow-x: auto;
+}
+
+@media(max-width: 550px) {
+    body {
+        padding: 15px;
+    }
+
+    .card {
+        padding: 17px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<a href="index.html" class="back">← Back to Home</a>
+
+<header>
+    <h1>Adder & Subtractor Lab</h1>
+    <p>Explore arithmetic circuits in Digital Electronics.</p>
+</header>
+
+<div class="card">
+
+<h2>Select Your Circuit</h2>
+
+<label>Choose a circuit:</label>
+
+<select id="circuit" onchange="updateCircuit()">
+    <option value="ha">Half Adder</option>
+    <option value="fa">Full Adder</option>
+    <option value="hs">Half Subtractor</option>
+    <option value="fs">Full Subtractor</option>
+</select>
+
+<div id="inputs"></div>
+
+<button onclick="calculate()">Calculate Output</button>
+<button onclick="clearInputs()" style="background:#365574">Clear</button>
+
+<div class="result" id="result">
+    Select inputs and calculate to see the output.
+</div>
+
+<div class="outputs">
+
+    <div class="output-box">
+        <h3 id="firstLabel">SUM</h3>
+        <strong id="firstOutput">0</strong>
+    </div>
+
+    <div class="output-box">
+        <h3 id="secondLabel">CARRY</h3>
+        <strong id="secondOutput">0</strong>
+    </div>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>Truth Table</h2>
+<p id="tableTitle">Half Adder Truth Table</p>
+
+<div class="truth-table">
+<table id="truthTable"></table>
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>Learn the Concepts</h2>
+
+<p><b>Half Adder:</b> Adds two binary bits and produces Sum and Carry.</p>
+<br>
+<p><b>Full Adder:</b> Adds three binary bits (A, B and Carry-in) and produces Sum and Carry-out.</p>
+<br>
+<p><b>Half Subtractor:</b> Subtracts B from A and produces Difference and Borrow.</p>
+<br>
+<p><b>Full Subtractor:</b> Subtracts B and Borrow-in from A and produces Difference and Borrow-out.</p>
+
+</div>
+
+</div>
+
+<script>
+
+const circuit = document.getElementById("circuit");
+const inputs = document.getElementById("inputs");
+const result = document.getElementById("result");
+const truthTable = document.getElementById("truthTable");
+
+function updateCircuit() {
+
+    let type = circuit.value;
+
+    let hasCarry = type === "fa" || type === "fs";
+
+    inputs.innerHTML = `
+        <label>Input A</label>
+        <select id="A">
+            <option value="0">0</option>
+            <option value="1">1</option>
+        </select>
+
+        <label>Input B</label>
+        <select id="B">
+            <option value="0">0</option>
+            <option value="1">1</option>
+        </select>
+
+        ${hasCarry ? `
+        <label>${type === "fa" ? "Carry-in (Cin)" : "Borrow-in (Bin)"}</label>
+        <select id="C">
+            <option value="0">0</option>
+            <option value="1">1</option>
+        </select>
+        ` : ""}
+    `;
+
+    document.getElementById("firstLabel").textContent =
+        type === "ha" || type === "fa" ? "SUM" : "DIFFERENCE";
+
+    document.getElementById("secondLabel").textContent =
+        type === "ha" || type === "fa" ? "CARRY" : "BORROW";
+
+    document.getElementById("tableTitle").textContent =
+        circuit.options[circuit.selectedIndex].text + " Truth Table";
+
+    createTruthTable();
+    clearInputs();
+}
+
+function calculate() {
+
+    let A = Number(document.getElementById("A").value);
+    let B = Number(document.getElementById("B").value);
+
+    let C = document.getElementById("C")
+        ? Number(document.getElementById("C").value) : 0;
+
+    let type = circuit.value;
+
+    let first, second;
+    let firstName, secondName;
+
+    if (type === "ha") {
+        first = A ^ B;
+        second = A & B;
+        firstName = "Sum";
+        secondName = "Carry";
+    }
+
+    else if (type === "fa") {
+        let total = A + B + C;
+        first = total % 2;
+        second = Math.floor(total / 2);
+        firstName = "Sum";
+        secondName = "Carry-out";
+    }
+
+    else if (type === "hs") {
+        first = A ^ B;
+        second = (1 - A) & B;
+        firstName = "Difference";
+        secondName = "Borrow";
+    }
+
+    else {
+        let total = A - B - C;
+        first = ((total % 2) + 2) % 2;
+        second = total < 0 ? 1 : 0;
+        firstName = "Difference";
+        secondName = "Borrow-out";
+    }
+
+    document.getElementById("firstOutput").textContent = first;
+    document.getElementById("secondOutput").textContent = second;
+
+    result.innerHTML = `
+        <h3 style="color:#42e69b">Calculation Successful!</h3>
+        <p>Input A: <b>${A}</b></p>
+        <p>Input B: <b>${B}</b></p>
+        ${type === "fa" || type === "fs" ? `<p>${type === "fa" ? "Carry-in" : "Borrow-in"}: <b>${C}</b></p>` : ""}
+        <p>${firstName}: <b>${first}</b></p>
+        <p>${secondName}: <b>${second}</b></p>
+    `;
+}
+
+function createTruthTable() {
+
+    let type = circuit.value;
+    let hasCarry = type === "fa" || type === "fs";
+
+    let rows = [];
+
+    for (let A = 0; A <= 1; A++) {
+        for (let B = 0; B <= 1; B++) {
+            for (let C = 0; C <= (hasCarry ? 1 : 0); C++) {
+
+                let first, second;
+
+                if (type === "ha") {
+                    first = A ^ B;
+                    second = A & B;
+                }
+
+                else if (type === "fa") {
+                    let total = A + B + C;
+                    first = total % 2;
+                    second = Math.floor(total / 2);
+                }
+
+                else if (type === "hs") {
+                    first = A ^ B;
+                    second = (1 - A) & B;
+                }
+
+                else {
+                    let total = A - B - C;
+                    first = ((total % 2) + 2) % 2;
+                    second = total < 0 ? 1 : 0;
+                }
+
+                rows.push(`
+                    <tr>
+                        <td>${A}</td>
+                        <td>${B}</td>
+                        ${hasCarry ? `<td>${C}</td>` : ""}
+                        <td>${first}</td>
+                        <td>${second}</td>
+                    </tr>
+                `);
+            }
+        }
+    }
+
+    let firstHeading = type === "ha" || type === "fa"
+        ? "Sum" : "Difference";
+
+    let secondHeading = type === "ha" || type === "fa"
+        ? "Carry" : "Borrow";
+
+    truthTable.innerHTML = `
+        <tr>
+            <th>A</th>
+            <th>B</th>
+            ${hasCarry ? `<th>${type === "fa" ? "Cin" : "Bin"}</th>` : ""}
+            <th>${firstHeading}</th>
+            <th>${secondHeading}</th>
+        </tr>
+        ${rows.join("")}
+    `;
+}
+
+function clearInputs() {
+
+    document.getElementById("A").value = "0";
+    document.getElementById("B").value = "0";
+
+    if (document.getElementById("C")) {
+        document.getElementById("C").value = "0";
+    }
+
+    document.getElementById("firstOutput").textContent = "0";
+    document.getElementById("secondOutput").textContent = "0";
+
+    result.textContent = "Select inputs and calculate to see the output.";
+}
+
+updateCircuit();
+
+</script>
+
+</body>
+</html>

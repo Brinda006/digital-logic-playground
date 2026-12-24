@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Comparator Lab | DLP</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #071426;
+    color: white;
+    padding: 25px;
+}
+
+.container {
+    max-width: 850px;
+    margin: auto;
+}
+
+.back {
+    color: #62b5ff;
+    text-decoration: none;
+}
+
+header {
+    text-align: center;
+    margin: 30px 0;
+}
+
+h1, h2 {
+    color: #62b5ff;
+}
+
+header p, .card p {
+    color: #c5d9ee;
+    margin-top: 10px;
+    line-height: 1.6;
+}
+
+.card {
+    background: #10243e;
+    padding: 25px;
+    border: 1px solid #24496f;
+    border-radius: 14px;
+    margin-bottom: 22px;
+}
+
+label {
+    display: block;
+    margin: 18px 0 8px;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 8px;
+    font-size: 17px;
+    background: #eaf4ff;
+    color: #071426;
+}
+
+button {
+    padding: 12px 22px;
+    margin-top: 18px;
+    background: #168cff;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+button:hover {
+    background: #006bd6;
+}
+
+.result {
+    margin-top: 22px;
+    padding: 20px;
+    background: #071426;
+    border: 1px solid #168cff;
+    border-radius: 10px;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+}
+
+.outputs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.output-box {
+    background: #173453;
+    padding: 18px 8px;
+    border-radius: 10px;
+    text-align: center;
+    border: 1px solid #365574;
+}
+
+.output-box h3 {
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+
+.output-box strong {
+    font-size: 28px;
+    color: #62b5ff;
+}
+
+.active {
+    border: 2px solid #42e69b;
+}
+
+.active strong {
+    color: #42e69b;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 18px;
+    text-align: center;
+}
+
+th, td {
+    padding: 12px;
+    border: 1px solid #365574;
+}
+
+th {
+    color: #62b5ff;
+    background: #173453;
+}
+
+@media(max-width: 550px) {
+    body {
+        padding: 15px;
+    }
+
+    .card {
+        padding: 17px;
+    }
+
+    .outputs {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<a href="index.html" class="back">← Back to Home</a>
+
+<header>
+    <h1>Digital Comparator Lab</h1>
+    <p>Compare binary numbers using digital logic.</p>
+</header>
+
+<div class="card">
+
+    <h2>Binary Comparator</h2>
+
+    <p>Enter two binary numbers to compare them.</p>
+
+    <label>Input A</label>
+    <input type="text" id="inputA" placeholder="Example: 1010">
+
+    <label>Input B</label>
+    <input type="text" id="inputB" placeholder="Example: 1001">
+
+    <button onclick="compareNumbers()">Compare Numbers</button>
+
+    <button onclick="clearInputs()"
+    style="background:#365574;">Clear</button>
+
+    <div class="result" id="result">
+        <h3>Comparison result will appear here.</h3>
+    </div>
+
+</div>
+
+<div class="card">
+
+    <h2>Comparator Outputs</h2>
+
+    <p>Only one output will become HIGH (1) at a time.</p>
+
+    <div class="outputs">
+
+        <div class="output-box" id="greaterBox">
+            <h3>A GREATER THAN B</h3>
+            <strong id="greater">0</strong>
+        </div>
+
+        <div class="output-box" id="equalBox">
+            <h3>A EQUAL TO B</h3>
+            <strong id="equal">0</strong>
+        </div>
+
+        <div class="output-box" id="lessBox">
+            <h3>A LESS THAN B</h3>
+            <strong id="less">0</strong>
+        </div>
+
+    </div>
+
+</div>
+
+<div class="card">
+
+    <h2>2-Bit Comparator Truth Table</h2>
+
+    <table>
+        <tr>
+            <th>A</th>
+            <th>B</th>
+            <th>A > B</th>
+            <th>A = B</th>
+            <th>A < B</th>
+        </tr>
+
+        <tr><td>00</td><td>00</td><td>0</td><td>1</td><td>0</td></tr>
+        <tr><td>00</td><td>01</td><td>0</td><td>0</td><td>1</td></tr>
+        <tr><td>00</td><td>10</td><td>0</td><td>0</td><td>1</td></tr>
+        <tr><td>00</td><td>11</td><td>0</td><td>0</td><td>1</td></tr>
+        <tr><td>01</td><td>00</td><td>1</td><td>0</td><td>0</td></tr>
+        <tr><td>01</td><td>01</td><td>0</td><td>1</td><td>0</td></tr>
+        <tr><td>01</td><td>10</td><td>0</td><td>0</td><td>1</td></tr>
+        <tr><td>01</td><td>11</td><td>0</td><td>0</td><td>1</td></tr>
+        <tr><td>10</td><td>00</td><td>1</td><td>0</td><td>0</td></tr>
+        <tr><td>10</td><td>01</td><td>1</td><td>0</td><td>0</td></tr>
+        <tr><td>10</td><td>10</td><td>0</td><td>1</td><td>0</td></tr>
+        <tr><td>10</td><td>11</td><td>0</td><td>0</td><td>1</td></tr>
+        <tr><td>11</td><td>00</td><td>1</td><td>0</td><td>0</td></tr>
+        <tr><td>11</td><td>01</td><td>1</td><td>0</td><td>0</td></tr>
+        <tr><td>11</td><td>10</td><td>1</td><td>0</td><td>0</td></tr>
+        <tr><td>11</td><td>11</td><td>0</td><td>1</td><td>0</td></tr>
+    </table>
+
+</div>
+
+<div class="card">
+
+    <h2>What is a Digital Comparator?</h2>
+
+    <p>
+        A digital comparator is a combinational logic circuit
+        that compares two binary numbers.
+    </p>
+
+    <br>
+
+    <p><b>A > B:</b> A is greater than B.</p>
+    <p><b>A = B:</b> Both numbers are equal.</p>
+    <p><b>A < B:</b> A is less than B.</p>
+
+</div>
+
+</div>
+
+<script>
+
+function compareNumbers() {
+
+    let a = document.getElementById("inputA").value.trim();
+    let b = document.getElementById("inputB").value.trim();
+
+    let result = document.getElementById("result");
+
+    if (!/^[01]+$/.test(a) || !/^[01]+$/.test(b)) {
+        result.innerHTML =
+        "<h3 style='color:#ff7777'>Please enter valid binary numbers only.</h3>";
+        return;
+    }
+
+    if (a.length > 32 || b.length > 32) {
+        result.innerHTML =
+        "<h3 style='color:#ff7777'>Please enter numbers up to 32 bits.</h3>";
+        return;
+    }
+
+    let numA = BigInt("0b" + a);
+    let numB = BigInt("0b" + b);
+
+    let greater = numA > numB ? 1 : 0;
+    let equal = numA === numB ? 1 : 0;
+    let less = numA < numB ? 1 : 0;
+
+    document.getElementById("greater").textContent = greater;
+    document.getElementById("equal").textContent = equal;
+    document.getElementById("less").textContent = less;
+
+    document.getElementById("greaterBox").classList.toggle("active", greater === 1);
+    document.getElementById("equalBox").classList.toggle("active", equal === 1);
+    document.getElementById("lessBox").classList.toggle("active", less === 1);
+
+    let message = greater ? "A is GREATER than B" :
+                  equal ? "A is EQUAL to B" :
+                  "A is LESS than B";
+
+    result.innerHTML = `
+        <h3 style="color:#42e69b">Comparison Complete!</h3>
+        <p>Input A: <b>${a}</b> = ${numA.toString()}</p>
+        <p>Input B: <b>${b}</b> = ${numB.toString()}</p>
+        <p>Result: <b>${message}</b></p>
+        <p>A > B = <b>${greater}</b></p>
+        <p>A = B = <b>${equal}</b></p>
+        <p>A < B = <b>${less}</b></p>
+    `;
+}
+
+function clearInputs() {
+
+    document.getElementById("inputA").value = "";
+    document.getElementById("inputB").value = "";
+
+    document.getElementById("result").innerHTML =
+    "<h3>Comparison result will appear here.</h3>";
+
+    ["greater", "equal", "less"].forEach(id => {
+        document.getElementById(id).textContent = "0";
+    });
+
+    ["greaterBox", "equalBox", "lessBox"].forEach(id => {
+        document.getElementById(id).classList.remove("active");
+    });
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>K-Map Solver | Digital Logic Playground</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #081426;
+    color: white;
+}
+
+header {
+    background: #0d1c33;
+    padding: 20px 7%;
+    border-bottom: 1px solid #263b58;
+}
+
+header a {
+    color: #83bbff;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.container {
+    width: 90%;
+    max-width: 950px;
+    margin: auto;
+    padding: 40px 0;
+}
+
+h1, h2 {
+    color: #83bbff;
+    margin-bottom: 18px;
+}
+
+h1 { font-size: 34px; }
+
+p {
+    color: #b6c5d8;
+    line-height: 1.7;
+}
+
+.panel {
+    background: #10223c;
+    border: 1px solid #263f60;
+    border-radius: 12px;
+    padding: 25px;
+    margin: 25px 0;
+}
+
+select, button {
+    padding: 12px;
+    border-radius: 7px;
+    margin: 10px 8px 10px 0;
+}
+
+select {
+    background: #081426;
+    color: white;
+    border: 1px solid #34577e;
+}
+
+button {
+    background: #4b9df5;
+    color: #081426;
+    border: none;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #8bc4ff;
+}
+
+.map-wrap {
+    overflow-x: auto;
+}
+
+table {
+    border-collapse: collapse;
+    margin: 20px auto;
+    text-align: center;
+}
+
+th, td {
+    border: 1px solid #34577e;
+    padding: 0;
+    min-width: 65px;
+    height: 58px;
+}
+
+th {
+    background: #183b60;
+    color: #83bbff;
+    padding: 10px;
+}
+
+.cell {
+    width: 100%;
+    height: 58px;
+    background: #081426;
+    color: white;
+    border-radius: 0;
+    margin: 0;
+    font-size: 18px;
+}
+
+.cell.one {
+    background: #245b83;
+    color: white;
+}
+
+.cell:hover {
+    background: #397cb5;
+}
+
+.result {
+    color: #83bbff;
+    line-height: 2;
+    overflow-wrap: anywhere;
+}
+
+@media(max-width: 500px) {
+    .panel { padding: 15px; }
+    h1 { font-size: 28px; }
+    th, td { min-width: 52px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <a href="index.html">← Back to Playground</a>
+</header>
+
+<main class="container">
+
+    <h1>Karnaugh Map Solver</h1>
+
+    <p>
+        Explore K-Maps and simplify Boolean expressions
+        by grouping adjacent 1s.
+    </p>
+
+    <section class="panel">
+
+        <h2>Choose Variables</h2>
+
+        <label for="variables">Number of variables:</label>
+
+        <select id="variables" onchange="createMap()">
+            <option value="2">2 Variables</option>
+            <option value="3">3 Variables</option>
+        </select>
+
+        <p>
+            Click any cell to toggle its value between 0 and 1.
+        </p>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Interactive K-Map</h2>
+
+        <div class="map-wrap" id="mapArea"></div>
+
+        <button onclick="clearMap()">Clear Map</button>
+        <button onclick="solveMap()">Simplify Expression</button>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Simplified Result</h2>
+
+        <div id="result" class="result">
+            Select your K-Map cells and click Simplify Expression.
+        </div>
+
+    </section>
+
+</main>
+
+<script>
+
+let variableCount = 2;
+let values = [];
+
+function createMap() {
+
+    variableCount =
+        Number(document.getElementById("variables").value);
+
+    values = Array(2 ** variableCount).fill(0);
+
+    renderMap();
+
+    document.getElementById("result").textContent =
+        "Select cells and simplify your expression.";
+}
+
+function renderMap() {
+
+    let rows = variableCount === 2 ? 2 : 2;
+    let cols = variableCount === 2 ? 2 : 4;
+
+    let rowLabels = ["0", "1"];
+    let colLabels = variableCount === 2
+        ? ["0", "1"]
+        : ["00", "01", "11", "10"];
+
+    let html = "<table><thead><tr><th>AB / C</th>";
+
+    colLabels.forEach(label => {
+        html += `<th>${label}</th>`;
+    });
+
+    html += "</tr></thead><tbody>";
+
+    for (let r = 0; r < rows; r++) {
+
+        html += `<tr><th>${rowLabels[r]}</th>`;
+
+        for (let c = 0; c < cols; c++) {
+
+            let index;
+
+            if (variableCount === 2) {
+                index = r * 2 + c;
+            } else {
+                index = r * 4 + [0,1,3,2][c];
+            }
+
+            html += `
+                <td>
+                    <button class="cell ${values[index] ? "one" : ""}"
+                    onclick="toggleCell(${index})">
+                    ${values[index]}
+                    </button>
+                </td>`;
+        }
+
+        html += "</tr>";
+    }
+
+    html += "</tbody></table>";
+
+    document.getElementById("mapArea").innerHTML = html;
+}
+
+function toggleCell(index) {
+
+    values[index] = values[index] ? 0 : 1;
+
+    renderMap();
+}
+
+function clearMap() {
+
+    values.fill(0);
+
+    renderMap();
+
+    document.getElementById("result").textContent =
+        "Map cleared. All cells are now 0.";
+}
+
+function solveMap() {
+
+    let minterms = values
+        .map((v, i) => v ? i : -1)
+        .filter(i => i !== -1);
+
+    if (minterms.length === 0) {
+
+        document.getElementById("result").textContent =
+            "Simplified expression: 0";
+
+        return;
+    }
+
+    if (minterms.length === values.length) {
+
+        document.getElementById("result").textContent =
+            "Simplified expression: 1";
+
+        return;
+    }
+
+    document.getElementById("result").innerHTML =
+        `<p>Selected minterms: ${minterms.join(", ")}</p>
+         <p>Canonical SOP expression: ${minterms.map(i =>
+            "m" + i
+         ).join(" + ")}</p>
+         <p>For a minimized Boolean expression, group adjacent
+         1s in powers of two (1, 2, 4 or 8) and combine
+         the corresponding terms.</p>
+         <p>We will add automatic grouping and minimized
+         expressions in the next improvement.</p>`;
+}
+
+createMap();
+
+</script>
+
+</body>
+</html>

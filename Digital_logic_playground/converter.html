@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Code Converter Lab | Digital Logic Playground</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #071426;
+    color: white;
+    padding: 25px;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+h1 {
+    color: #62b5ff;
+    margin-bottom: 10px;
+}
+
+.container {
+    max-width: 850px;
+    margin: auto;
+}
+
+.card {
+    background: #10243e;
+    padding: 25px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+    border: 1px solid #24496f;
+}
+
+label {
+    display: block;
+    margin: 15px 0 8px;
+}
+
+select, input {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: none;
+    background: #eaf4ff;
+    color: #071426;
+    font-size: 16px;
+}
+
+button {
+    margin-top: 18px;
+    padding: 12px 22px;
+    background: #168cff;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+button:hover {
+    background: #006bd6;
+}
+
+.result {
+    margin-top: 20px;
+    padding: 18px;
+    background: #071426;
+    border-radius: 10px;
+    border: 1px solid #168cff;
+    overflow-wrap: anywhere;
+}
+
+.result p {
+    margin: 10px 0;
+    line-height: 1.6;
+}
+
+.back {
+    display: inline-block;
+    color: #62b5ff;
+    margin-bottom: 20px;
+    text-decoration: none;
+}
+
+small {
+    color: #b7cce3;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<a href="index.html" class="back">← Back to Home</a>
+
+<header>
+    <h1>Code Converter Lab</h1>
+    <p>Explore Binary, Gray, BCD and Excess-3 Codes</p>
+</header>
+
+<div class="card">
+
+<h2>Conversion Tool</h2>
+
+<label>Select Conversion</label>
+
+<select id="conversion">
+    <option value="bg">Binary to Gray</option>
+    <option value="gb">Gray to Binary</option>
+    <option value="bb">Binary to BCD</option>
+    <option value="be">BCD to Excess-3</option>
+    <option value="eb">Excess-3 to BCD</option>
+    <option value="db">Decimal to Binary</option>
+    <option value="bd">Binary to Decimal</option>
+</select>
+
+<label>Enter Input</label>
+
+<input type="text" id="inputValue"
+placeholder="Enter your number">
+
+<small id="hint">Enter a binary number, e.g. 1011</small>
+
+<button onclick="convert()">Convert</button>
+
+<div class="result" id="result">
+    <h3>Result will appear here</h3>
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+const input = document.getElementById("inputValue");
+const conversion = document.getElementById("conversion");
+const hint = document.getElementById("hint");
+const result = document.getElementById("result");
+
+function updateHint() {
+    const type = conversion.value;
+
+    const hints = {
+        bg: "Enter binary digits only, e.g. 1011",
+        gb: "Enter Gray code, e.g. 1110",
+        bb: "Enter binary digits only, e.g. 1011",
+        be: "Enter valid 8421 BCD, e.g. 0001 0010",
+        eb: "Enter valid Excess-3, e.g. 0100 0101",
+        db: "Enter a non-negative decimal integer, e.g. 25",
+        bd: "Enter binary digits only, e.g. 11001"
+    };
+
+    hint.textContent = hints[type];
+    input.value = "";
+    result.innerHTML = "<h3>Result will appear here</h3>";
+}
+
+conversion.addEventListener("change", updateHint);
+
+function convert() {
+
+    let value = input.value.trim();
+    let type = conversion.value;
+    let output = "";
+
+    try {
+
+        if (!value) throw new Error("Please enter a value.");
+
+        if (type === "bg") {
+            if (!/^[01]+$/.test(value))
+                throw new Error("Enter binary digits only.");
+
+            let gray = value[0];
+
+            for (let i = 1; i < value.length; i++) {
+                gray += Number(value[i-1] !== value[i]);
+            }
+
+            output = gray;
+        }
+
+        else if (type === "gb") {
+            if (!/^[01]+$/.test(value))
+                throw new Error("Enter Gray code digits only.");
+
+            let binary = value[0];
+
+            for (let i = 1; i < value.length; i++) {
+                binary += Number(binary[i-1]) ^ Number(value[i]);
+            }
+
+            output = binary;
+        }
+
+        else if (type === "bb") {
+            if (!/^[01]+$/.test(value))
+                throw new Error("Enter binary digits only.");
+
+            let decimal = parseInt(value, 2);
+
+            output = decimal.toString().split("")
+                .map(d => Number(d).toString(2).padStart(4, "0"))
+                .join(" ");
+        }
+
+        else if (type === "be") {
+            let digits = value.replace(/\s/g, "");
+
+            if (!/^[01]+$/.test(digits) || digits.length % 4 !== 0)
+                throw new Error("Enter BCD in groups of 4 bits.");
+
+            let outputDigits = [];
+
+            for (let i = 0; i < digits.length; i += 4) {
+                let group = digits.slice(i, i + 4);
+                let n = parseInt(group, 2);
+
+                if (n > 9)
+                    throw new Error("Invalid BCD digit.");
+
+                outputDigits.push(
+                    (n + 3).toString(2).padStart(4, "0")
+                );
+            }
+
+            output = outputDigits.join(" ");
+        }
+
+        else if (type === "eb") {
+            let digits = value.replace(/\s/g, "");
+
+            if (!/^[01]+$/.test(digits) || digits.length % 4 !== 0)
+                throw new Error("Enter Excess-3 in groups of 4 bits.");
+
+            let outputDigits = [];
+
+            for (let i = 0; i < digits.length; i += 4) {
+                let group = digits.slice(i, i + 4);
+                let n = parseInt(group, 2);
+
+                if (n < 3 || n > 12)
+                    throw new Error("Invalid Excess-3 digit.");
+
+                outputDigits.push(
+                    (n - 3).toString(2).padStart(4, "0")
+                );
+            }
+
+            output = outputDigits.join(" ");
+        }
+
+        else if (type === "db") {
+            if (!/^\d+$/.test(value))
+                throw new Error("Enter a non-negative decimal integer.");
+
+            output = BigInt(value).toString(2);
+        }
+
+        else if (type === "bd") {
+            if (!/^[01]+$/.test(value))
+                throw new Error("Enter binary digits only.");
+
+            output = BigInt("0b" + value).toString(10);
+        }
+
+        result.innerHTML = `
+            <h3>Conversion Successful!</h3>
+            <p><b>Input:</b> ${value}</p>
+            <p><b>Output:</b> ${output}</p>
+        `;
+
+    } catch (error) {
+        result.innerHTML = `
+            <h3 style="color:#ff7777">Invalid Input</h3>
+            <p>${error.message}</p>
+        `;
+    }
+}
+
+</script>
+
+</body>
+</html>

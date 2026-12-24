@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Circuit Builder | Digital Logic Playground</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #071426;
+    color: white;
+    padding: 25px;
+}
+
+.container {
+    max-width: 950px;
+    margin: auto;
+}
+
+header {
+    margin-bottom: 30px;
+}
+
+header a {
+    color: #7dd3fc;
+    text-decoration: none;
+}
+
+h1 {
+    margin: 20px 0 10px;
+    color: #ffffff;
+}
+
+.subtitle {
+    color: #a9bdd5;
+    line-height: 1.6;
+}
+
+.panel {
+    background: #10243d;
+    border: 1px solid #294361;
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 22px;
+}
+
+h2 {
+    font-size: 20px;
+    margin-bottom: 15px;
+    color: #7dd3fc;
+}
+
+label {
+    display: block;
+    margin: 12px 0 7px;
+    color: #cbd5e1;
+}
+
+select, input {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #45617f;
+    background: #071426;
+    color: white;
+    font-size: 16px;
+}
+
+button {
+    padding: 12px 18px;
+    border: none;
+    border-radius: 8px;
+    background: #38bdf8;
+    color: #071426;
+    font-weight: bold;
+    cursor: pointer;
+    margin: 12px 8px 0 0;
+}
+
+button:hover {
+    background: #7dd3fc;
+}
+
+.result {
+    margin-top: 18px;
+    padding: 18px;
+    background: #071426;
+    border: 1px solid #45617f;
+    border-radius: 10px;
+    line-height: 1.8;
+}
+
+.output {
+    color: #4ade80;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.gate-symbol {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 90px;
+    min-height: 65px;
+    padding: 12px;
+    margin: 12px 0;
+    background: #183653;
+    border: 2px solid #38bdf8;
+    border-radius: 12px;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.note {
+    color: #a9bdd5;
+    font-size: 14px;
+    margin-top: 12px;
+    line-height: 1.5;
+}
+
+footer {
+    text-align: center;
+    color: #8198b3;
+    margin-top: 30px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+    <a href="index.html">← Back to Home</a>
+    <h1>⚡ Circuit Builder Lab</h1>
+    <p class="subtitle">
+        Build a simple logic circuit by selecting a gate and changing its inputs.
+        Watch the output update instantly!
+    </p>
+</header>
+
+<section class="panel">
+    <h2>1. Select Your Logic Gate</h2>
+
+    <label for="gate">Choose a gate</label>
+    <select id="gate">
+        <option value="AND">AND Gate</option>
+        <option value="OR">OR Gate</option>
+        <option value="NOT">NOT Gate</option>
+        <option value="NAND">NAND Gate</option>
+        <option value="NOR">NOR Gate</option>
+        <option value="XOR">XOR Gate</option>
+        <option value="XNOR">XNOR Gate</option>
+    </select>
+</section>
+
+<section class="panel">
+    <h2>2. Give Your Inputs</h2>
+
+    <label for="inputA">Input A</label>
+    <select id="inputA">
+        <option value="0">0</option>
+        <option value="1">1</option>
+    </select>
+
+    <div id="inputBSection">
+        <label for="inputB">Input B</label>
+        <select id="inputB">
+            <option value="0">0</option>
+            <option value="1">1</option>
+        </select>
+    </div>
+
+    <button onclick="buildCircuit()">Build Circuit</button>
+    <button onclick="resetCircuit()">Reset</button>
+</section>
+
+<section class="panel">
+    <h2>3. Your Circuit</h2>
+
+    <div style="text-align:center">
+        <div id="circuitDiagram" class="gate-symbol">AND</div>
+        <p class="note">Input A and Input B → Logic Gate → Output</p>
+    </div>
+
+    <div class="result" id="result">
+        Select your inputs and build your circuit.
+    </div>
+</section>
+
+<footer>
+    Digital Logic Playground | Learn • Build • Experiment
+</footer>
+
+</div>
+
+<script>
+const gate = document.getElementById("gate");
+const inputA = document.getElementById("inputA");
+const inputB = document.getElementById("inputB");
+const inputBSection = document.getElementById("inputBSection");
+const result = document.getElementById("result");
+const circuitDiagram = document.getElementById("circuitDiagram");
+
+function updateGateView() {
+    const selectedGate = gate.value;
+
+    inputBSection.style.display =
+        selectedGate === "NOT" ? "none" : "block";
+
+    circuitDiagram.textContent = selectedGate;
+    buildCircuit();
+}
+
+function buildCircuit() {
+    const selectedGate = gate.value;
+    const A = Number(inputA.value);
+    const B = Number(inputB.value);
+
+    let output;
+    let explanation;
+
+    switch (selectedGate) {
+        case "AND":
+            output = A & B;
+            explanation = "Output is 1 only when both inputs are 1.";
+            break;
+
+        case "OR":
+            output = A | B;
+            explanation = "Output is 1 when at least one input is 1.";
+            break;
+
+        case "NOT":
+            output = A === 0 ? 1 : 0;
+            explanation = "NOT gate reverses the input.";
+            break;
+
+        case "NAND":
+            output = (A & B) === 0 ? 1 : 0;
+            explanation = "NAND is the opposite of AND.";
+            break;
+
+        case "NOR":
+            output = (A | B) === 0 ? 1 : 0;
+            explanation = "NOR is the opposite of OR.";
+            break;
+
+        case "XOR":
+            output = A !== B ? 1 : 0;
+            explanation = "Output is 1 when the inputs are different.";
+            break;
+
+        case "XNOR":
+            output = A === B ? 1 : 0;
+            explanation = "Output is 1 when the inputs are the same.";
+            break;
+    }
+
+    const inputs = selectedGate === "NOT"
+        ? `Input A: ${A}`
+        : `Input A: ${A} | Input B: ${B}`;
+
+    result.innerHTML = `
+        <strong>Selected Gate:</strong> ${selectedGate}<br>
+        <strong>${inputs}</strong><br>
+        <strong>Output:</strong>
+        <span class="output">${output}</span>
+        <br><br>
+        <strong>Explanation:</strong> ${explanation}
+    `;
+}
+
+function resetCircuit() {
+    gate.value = "AND";
+    inputA.value = "0";
+    inputB.value = "0";
+    updateGateView();
+}
+
+gate.addEventListener("change", updateGateView);
+inputA.addEventListener("change", buildCircuit);
+inputB.addEventListener("change", buildCircuit);
+
+updateGateView();
+</script>
+
+</body>
+</html>

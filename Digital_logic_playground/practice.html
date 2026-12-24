@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Practice Zone | Digital Logic Playground</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #081426;
+    color: white;
+}
+
+header {
+    background: #0d1c33;
+    padding: 20px 7%;
+    border-bottom: 1px solid #263b58;
+}
+
+header a {
+    color: #83bbff;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.container {
+    width: 90%;
+    max-width: 850px;
+    margin: auto;
+    padding: 40px 0;
+}
+
+h1 {
+    color: #83bbff;
+    font-size: 35px;
+    margin-bottom: 12px;
+}
+
+.subtitle {
+    color: #b6c5d8;
+    line-height: 1.7;
+    margin-bottom: 30px;
+}
+
+.panel {
+    background: #10223c;
+    border: 1px solid #263f60;
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 25px;
+}
+
+.top-info {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    color: #83bbff;
+    margin-bottom: 25px;
+}
+
+.question {
+    font-size: 19px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.option {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    margin: 10px 0;
+    text-align: left;
+    background: #081426;
+    color: white;
+    border: 1px solid #34577e;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.option:hover:not(:disabled) {
+    border-color: #83bbff;
+    background: #18304e;
+}
+
+.option.correct {
+    background: #174b3d;
+    border-color: #35b779;
+}
+
+.option.wrong {
+    background: #542d37;
+    border-color: #ff7777;
+}
+
+button {
+    padding: 12px 22px;
+    background: #4b9df5;
+    color: #081426;
+    border: none;
+    border-radius: 7px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 15px;
+}
+
+button:hover:not(:disabled) {
+    background: #8bc4ff;
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.feedback {
+    margin-top: 18px;
+    color: #83bbff;
+    line-height: 1.7;
+}
+
+.result {
+    text-align: center;
+    padding: 25px 10px;
+}
+
+.result h2 {
+    color: #83bbff;
+    font-size: 30px;
+    margin-bottom: 15px;
+}
+
+.hidden {
+    display: none;
+}
+
+@media(max-width: 500px) {
+    h1 {
+        font-size: 28px;
+    }
+
+    .panel {
+        padding: 17px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <a href="index.html">← Back to Playground</a>
+</header>
+
+<main class="container">
+
+    <h1>Practice Zone 🎯</h1>
+
+    <p class="subtitle">
+        Test your digital electronics knowledge!
+        Answer the questions and check your score.
+    </p>
+
+    <section class="panel" id="quizPanel">
+
+        <div class="top-info">
+            <span id="questionNumber">Question 1 / 10</span>
+            <span id="scoreDisplay">Score: 0</span>
+        </div>
+
+        <h2 class="question" id="question">
+            Loading question...
+        </h2>
+
+        <div id="options"></div>
+
+        <div class="feedback" id="feedback"></div>
+
+        <button id="nextButton" onclick="nextQuestion()" disabled>
+            Next Question →
+        </button>
+
+    </section>
+
+    <section class="panel result hidden" id="resultPanel">
+
+        <h2>Quiz Completed! 🎉</h2>
+
+        <p id="finalScore"></p>
+
+        <p id="message"></p>
+
+        <button onclick="restartQuiz()">
+            Try Again ↻
+        </button>
+
+        <br>
+
+        <a href="index.html"
+           style="color:#83bbff; display:inline-block; margin-top:20px;">
+           Back to Home
+        </a>
+
+    </section>
+
+</main>
+
+<script>
+
+const questions = [
+
+{
+    question: "What is the output of an AND gate when A=1 and B=1?",
+    options: ["0", "1", "Undefined", "None"],
+    answer: 1,
+    explanation: "AND gives 1 only when both inputs are 1."
+},
+
+{
+    question: "Which gate is called an inverter?",
+    options: ["AND", "OR", "NOT", "XOR"],
+    answer: 2,
+    explanation: "NOT gate produces the complement of its input."
+},
+
+{
+    question: "How many inputs does a basic NOT gate have?",
+    options: ["One", "Two", "Three", "Four"],
+    answer: 0,
+    explanation: "A basic NOT gate has one input."
+},
+
+{
+    question: "Which gate is known as a universal gate?",
+    options: ["XOR", "NAND", "AND", "NOT"],
+    answer: 1,
+    explanation: "NAND can be used to construct all basic logic gates."
+},
+
+{
+    question: "What is the output of an OR gate for A=0, B=0?",
+    options: ["1", "0", "Undefined", "Both"],
+    answer: 1,
+    explanation: "OR gives 0 only when both inputs are 0."
+},
+
+{
+    question: "What is the complement of A?",
+    options: ["A", "A+B", "A'", "AB"],
+    answer: 2,
+    explanation: "A' represents the complement of A."
+},
+
+{
+    question: "Which gate produces 1 when inputs are different?",
+    options: ["AND", "XOR", "NOR", "XNOR"],
+    answer: 1,
+    explanation: "XOR produces 1 when its two inputs differ."
+},
+
+{
+    question: "How many rows are there in a truth table with 3 variables?",
+    options: ["4", "6", "8", "16"],
+    answer: 2,
+    explanation: "Number of combinations = 2^n = 2^3 = 8."
+},
+
+{
+    question: "Which gate produces the opposite output of OR?",
+    options: ["NAND", "NOR", "XOR", "XNOR"],
+    answer: 1,
+    explanation: "NOR is the complement of OR."
+},
+
+{
+    question: "What is the purpose of a K-Map?",
+    options: [
+        "Store data",
+        "Amplify signals",
+        "Simplify Boolean expressions",
+        "Generate clock pulses"
+    ],
+    answer: 2,
+    explanation: "Karnaugh maps simplify Boolean expressions."
+}
+
+];
+
+let currentQuestion = 0;
+let score = 0;
+let answered = false;
+
+function loadQuestion() {
+
+    answered = false;
+
+    const q = questions[currentQuestion];
+
+    document.getElementById("questionNumber").textContent =
+        `Question ${currentQuestion + 1} / ${questions.length}`;
+
+    document.getElementById("scoreDisplay").textContent =
+        `Score: ${score}`;
+
+    document.getElementById("question").textContent =
+        q.question;
+
+    document.getElementById("feedback").textContent = "";
+
+    document.getElementById("nextButton").disabled = true;
+
+    const options = document.getElementById("options");
+
+    options.innerHTML = "";
+
+    q.options.forEach((option, index) => {
+
+        const button = document.createElement("button");
+
+        button.className = "option";
+        button.textContent = option;
+
+        button.onclick = () => checkAnswer(index, button);
+
+        options.appendChild(button);
+
+    });
+
+}
+
+function checkAnswer(selected, selectedButton) {
+
+    if (answered) return;
+
+    answered = true;
+
+    const q = questions[currentQuestion];
+
+    const allButtons =
+        document.querySelectorAll(".option");
+
+    allButtons.forEach((button, index) => {
+
+        button.disabled = true;
+
+        if (index === q.answer) {
+            button.classList.add("correct");
+        }
+
+    });
+
+    if (selected === q.answer) {
+
+        score++;
+
+        document.getElementById("feedback").textContent =
+            "Correct! 🎉 " + q.explanation;
+
+    } else {
+
+        selectedButton.classList.add("wrong");
+
+        document.getElementById("feedback").textContent =
+            "Incorrect! " + q.explanation;
+
+    }
+
+    document.getElementById("scoreDisplay").textContent =
+        `Score: ${score}`;
+
+    document.getElementById("nextButton").disabled = false;
+
+    document.getElementById("nextButton").textContent =
+        currentQuestion === questions.length - 1
+        ? "See Results →"
+        : "Next Question →";
+
+}
+
+function nextQuestion() {
+
+    if (!answered) return;
+
+    currentQuestion++;
+
+    if (currentQuestion < questions.length) {
+
+        loadQuestion();
+
+    } else {
+
+        showResults();
+
+    }
+
+}
+
+function showResults() {
+
+    document.getElementById("quizPanel").classList.add("hidden");
+
+    document.getElementById("resultPanel").classList.remove("hidden");
+
+    document.getElementById("finalScore").textContent =
+        `Your score: ${score} / ${questions.length}`;
+
+    let message = "";
+
+    if (score === 10) {
+        message = "Perfect! You're a Digital Logic Champion! 🏆";
+    } else if (score >= 7) {
+        message = "Excellent work! Keep learning! 🌟";
+    } else if (score >= 4) {
+        message = "Good attempt! Practice a little more! 💙";
+    } else {
+        message = "Don't give up! Try again and improve! ⚡";
+    }
+
+    document.getElementById("message").textContent = message;
+
+}
+
+function restartQuiz() {
+
+    currentQuestion = 0;
+    score = 0;
+
+    document.getElementById("quizPanel").classList.remove("hidden");
+
+    document.getElementById("resultPanel").classList.add("hidden");
+
+    loadQuestion();
+
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>

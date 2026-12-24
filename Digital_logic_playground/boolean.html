@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boolean Solver | Digital Logic Playground</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+    font-family:Arial,sans-serif;
+    background:#071426;
+    color:white;
+    padding:22px;
+}
+
+.container{max-width:1050px;margin:auto}
+.back{color:#7dd3fc;text-decoration:none}
+
+h1{margin:22px 0 10px}
+.subtitle,.note{color:#a9bdd5;line-height:1.7}
+
+.panel{
+    background:#10243d;
+    border:1px solid #294361;
+    border-radius:14px;
+    padding:22px;
+    margin-top:22px;
+}
+
+h2{color:#7dd3fc;margin-bottom:16px;font-size:21px}
+
+label{display:block;margin:14px 0 8px;color:#cbd5e1}
+
+input,select{
+    width:100%;
+    padding:13px;
+    border-radius:8px;
+    border:1px solid #45617f;
+    background:#071426;
+    color:white;
+    font-size:16px;
+}
+
+button{
+    padding:12px 19px;
+    margin-top:15px;
+    margin-right:8px;
+    border:none;
+    border-radius:8px;
+    background:#38bdf8;
+    color:#071426;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+button:hover{background:#7dd3fc}
+
+.result{
+    margin-top:17px;
+    padding:17px;
+    background:#071426;
+    border:1px solid #294361;
+    border-radius:10px;
+    line-height:1.8;
+    overflow-wrap:anywhere;
+}
+
+.error{color:#fca5a5}
+.success{color:#4ade80}
+.expression{color:#7dd3fc;font-weight:bold}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    text-align:center;
+    margin-top:12px;
+}
+
+th,td{
+    padding:12px;
+    border-bottom:1px solid #294361;
+}
+
+th{color:#7dd3fc;background:#071426}
+tr.output-one{background:#153e3b}
+
+.step{
+    padding:12px;
+    border-left:3px solid #38bdf8;
+    margin:12px 0;
+    background:#071426;
+    border-radius:5px;
+    line-height:1.6;
+    overflow-wrap:anywhere;
+}
+
+.scroll{overflow-x:auto}
+
+@media(max-width:550px){
+    body{padding:13px}
+    .panel{padding:15px}
+    th,td{padding:9px 5px}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<a href="index.html" class="back">← Back to Home</a>
+
+<h1>🧮 Boolean Expression Solver</h1>
+
+<p class="subtitle">
+Enter a Boolean expression and generate its truth table,
+minterms, maxterms and minimized SOP expression.
+</p>
+
+<section class="panel">
+<h2>1. Enter Your Expression</h2>
+
+<label for="expression">Boolean Expression</label>
+<input id="expression" placeholder="Example: A*B + C">
+
+<label for="variableCount">Number of variables</label>
+<select id="variableCount">
+<option value="2">2 Variables (A, B)</option>
+<option value="3" selected>3 Variables (A, B, C)</option>
+<option value="4">4 Variables (A, B, C, D)</option>
+</select>
+
+<p class="note">
+AND = * or . or implicit multiplication (AB)<br>
+OR = +<br>
+NOT = ' or ! or ~<br>
+Examples: A*B + C, A'B + AB', (A+B)*C
+</p>
+
+<button onclick="solve()">Solve Expression</button>
+<button onclick="clearAll()">Clear</button>
+
+<div id="error" class="result" style="display:none"></div>
+</section>
+
+<section class="panel">
+<h2>2. Truth Table</h2>
+<div class="scroll">
+<table id="truthTable">
+<thead><tr><th>Enter an expression to begin</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+</section>
+
+<section class="panel">
+<h2>3. Minterms and Maxterms</h2>
+<div id="terms" class="result">
+Your minterms and maxterms will appear here.
+</div>
+</section>
+
+<section class="panel">
+<h2>4. Boolean Simplification</h2>
+<div id="simplified" class="result">
+Your minimized SOP expression will appear here.
+</div>
+</section>
+
+<section class="panel">
+<h2>5. Step-by-Step Solution</h2>
+<div id="steps" class="result">
+The solution steps will appear here.
+</div>
+</section>
+
+</div>
+
+<script>
+const expressionInput = document.getElementById("expression");
+const variableSelect = document.getElementById("variableCount");
+
+function tokenize(source){
+    const s=source.toUpperCase().replace(/\s+/g,"");
+    const tokens=[];
+    let i=0;
+
+    while(i<s.length){
+        const c=s[i];
+
+        if(/[A-D]/.test(c)){
+            tokens.push({type:"var",value:c});
+            i++;
+        }
+        else if(c==="0"||c==="1"){
+            tokens.push({type:"const",value:Number(c)});
+            i++;
+        }
+        else if(c==="*"||c==="."){
+            tokens.push({type:"and"});
+            i++;
+        }
+        else if(c==="+"){
+            tokens.push({type:"or"});
+            i++;
+        }
+        else if(c==="'"){
+            tokens.push({type:"postnot"});
+            i++;
+        }
+        else if(c==="!"||c==="~"){
+            tokens.push({type:"not"});
+            i++;
+        }
+        else if(c==="("){
+            tokens.push({type:"open"});
+            i++;
+        }
+        else if(c===")"){
+            tokens.push({type:"close"});
+            i++;
+        }
+        else{
+            throw new Error("Invalid character: "+c);
+        }
+    }
+
+    const result=[];
+
+    for(let j=0;j<tokens.length;j++){
+        if(j>0){
+            const prev=tokens[j-1];
+            const current=tokens[j];
+
+            const prevEnds=
+                ["var","const","close","postnot"].includes(prev.type);
+
+            const currentStarts=
+                ["var","const","open","not"].includes(current.type);
+
+            if(prevEnds&&currentStarts){
+                result.push({type:"and"});
+            }
+        }
+
+        result.push(tokens[j]);
+    }
+
+    return result;
+}
+
+function parse(tokens){
+    let pos=0;
+
+    function primary(){
+        const token=tokens[pos];
+
+        if(!token){
+            throw new Error("Incomplete expression.");
+        }
+
+        if(token.type==="not"){
+            pos++;
+            return {type:"not",child:primary()};
+        }
+
+        let node;
+
+        if(token.type==="var"||token.type==="const"){
+            pos++;
+            node=token;
+        }
+        else if(token.type==="open"){
+            pos++;
+            node=orExpression();
+
+            if(!tokens[pos]||tokens[pos].type!=="close"){
+                throw new Error("Missing closing parenthesis.");
+            }
+
+            pos++;
+        }
+        else{
+            throw new Error("Unexpected symbol in expression.");
+        }
+
+        while(tokens[pos]&&tokens[pos].type==="postnot"){
+            pos++;
+            node={type:"not",child:node};
+        }
+
+        return node;
+    }
+
+    function andExpression(){
+        let node=primary();
+
+        while(tokens[pos]&&tokens[pos].type==="and"){
+            pos++;
+
+            if(!tokens[pos]||
+               ["and","or","close"].includes(tokens[pos].type)){
+                throw new Error("Incomplete AND operation.");
+            }
+
+            node={
+                type:"and",
+                left:node,
+                right:primary()
+            };
+        }
+
+        return node;
+    }
+
+    function orExpression(){
+        let node=andExpression();
+
+        while(tokens[pos]&&tokens[pos].type==="or"){
+            pos++;
+
+            if(!tokens[pos]||
+               ["and","or","close"].includes(tokens[pos].type)){
+                throw new Error("Incomplete OR operation.");
+            }
+
+            node={
+                type:"or",
+                left:node,
+                right:andExpression()
+            };
+        }
+
+        return node;
+    }
+
+    const tree=orExpression();
+
+    if(pos!==tokens.length){
+        throw new Error("Unexpected symbol. Check your expression.");
+    }
+
+    return tree;
+}
+
+function evaluate(node,values){
+    switch(node.type){
+        case "var":
+            return values[node.value];
+
+        case "const":
+            return node.value;
+
+        case "not":
+            return evaluate(node.child,values)?0:1;
+
+        case "and":
+            return evaluate(node.left,values)&
+                   evaluate(node.right,values);
+
+        case "or":
+            return evaluate(node.left,values)|
+                   evaluate(node.right,values);
+    }
+}
+
+function variablesIn(node,set=new Set()){
+    if(node.type==="var")set.add(node.value);
+    if(node.child)variablesIn(node.child,set);
+    if(node.left)variablesIn(node.left,set);
+    if(node.right)variablesIn(node.right,set);
+    return set;
+}
+
+function minimize(minterms,n){
+    if(minterms.length===0)
+        return {expression:"0",groups:[]};
+
+    if(minterms.length===2**n)
+        return {expression:"1",groups:[]};
+
+    let groups=minterms.map(m=>({
+        bits:m.toString(2).padStart(n,"0"),
+        covered:[m],
+        used:false
+    }));
+
+    const prime=[];
+
+    while(groups.length){
+        const next=[];
+        const seen=new Set();
+
+        for(let i=0;i<groups.length;i++){
+            for(let j=i+1;j<groups.length;j++){
+                const a=groups[i];
+                const b=groups[j];
+
+                let differences=0;
+                let combined="";
+
+                for(let k=0;k<n;k++){
+                    if(a.bits[k]===b.bits[k]){
+                        combined+=a.bits[k];
+                    }else{
+                        differences++;
+                        combined+="-";
+                    }
+                }
+
+                if(differences===1){
+                    a.used=true;
+                    b.used=true;
+
+                    if(!seen.has(combined)){
+                        seen.add(combined);
+                        next.push({
+                            bits:combined,
+                            covered:[...new Set([
+                                ...a.covered,...b.covered
+                            ])],
+                            used:false
+                        });
+                    }
+                }
+            }
+        }
+
+        groups.filter(g=>!g.used).forEach(g=>prime.push(g));
+        groups=next;
+    }
+
+    const unique=[];
+    const seenPrime=new Set();
+
+    prime.forEach(p=>{
+        if(!seenPrime.has(p.bits)){
+            seenPrime.add(p.bits);
+            unique.push(p);
+        }
+    });
+
+    const uncovered=new Set(minterms);
+    const selected=[];
+
+    for(const m of minterms){
+        const covering=unique.filter(p=>p.covered.includes(m));
+
+        if(covering.length===1&&!selected.includes(covering[0])){
+            selected.push(covering[0]);
+        }
+    }
+
+    selected.forEach(p=>{
+        p.covered.forEach(m=>uncovered.delete(m));
+    });
+
+    while(uncovered.size){
+        let best=null;
+        let bestCount=0;
+
+        for(const p of unique){
+            if(selected.includes(p))continue;
+
+            const count=p.covered.filter(m=>uncovered.has(m)).length;
+
+            if(count>bestCount){
+                bestCount=count;
+                best=p;
+            }
+        }
+
+        if(!best||bestCount===0)break;
+
+        selected.push(best);
+        best.covered.forEach(m=>uncovered.delete(m));
+    }
+
+    const names=["A","B","C","D"];
+
+    const expression=selected.map(p=>{
+        let term="";
+
+        for(let i=0;i<n;i++){
+            if(p.bits[i]==="1")term+=names[i];
+            if(p.bits[i]==="0")term+=names[i]+"'";
+        }
+
+        return term||"1";
+    }).join(" + ");
+
+    return {expression,groups:selected};
+}
+
+function solve(){
+    const errorBox=document.getElementById("error");
+
+    try{
+        if(!expressionInput.value.trim()){
+            throw new Error("Please enter a Boolean expression.");
+        }
+
+        const tokens=tokenize(expressionInput.value);
+        const tree=parse(tokens);
+        const usedVars=[...variablesIn(tree)].sort();
+        const n=Number(variableSelect.value);
+        const variables=["A","B","C","D"].slice(0,n);
+
+        if(usedVars.length===0){
+            throw new Error("Please include at least one variable.");
+        }
+
+        const invalid=usedVars.filter(v=>!variables.includes(v));
+
+        if(invalid.length){
+            throw new Error("Variable count does not include: "+invalid.join(", "));
+        }
+
+        const rows=[];
+        const minterms=[];
+        const maxterms=[];
+
+        for(let i=0;i<2**n;i++){
+            const values={};
+
+            variables.forEach((v,j)=>{
+                values[v]=(i>>(n-j-1))&1;
+            });
+
+            const output=evaluate(tree,values);
+
+            rows.push({...values,output,index:i});
+
+            if(output===1)minterms.push(i);
+            else maxterms.push(i);
+        }
+
+        renderTable(rows,variables);
+        renderTerms(minterms,maxterms);
+        renderSimplification(minterms,n);
+
+        errorBox.style.display="none";
+
+    }catch(error){
+        errorBox.style.display="block";
+        errorBox.innerHTML=
+            `<span class="error">${escapeHTML(error.message)}</span>`;
+    }
+}
+
+function renderTable(rows,variables){
+    document.getElementById("truthTable").innerHTML=`
+        <thead>
+            <tr>
+                ${variables.map(v=>`<th>${v}</th>`).join("")}
+                <th>Output Y</th>
+            </tr>
+        </thead>
+        <tbody>
+            ${rows.map(row=>`
+                <tr class="${row.output?"output-one":""}">
+                    ${variables.map(v=>`<td>${row[v]}</td>`).join("")}
+                    <td>${row.output}</td>
+                </tr>
+            `).join("")}
+        </tbody>
+    `;
+}
+
+function renderTerms(minterms,maxterms){
+    document.getElementById("terms").innerHTML=`
+        <strong>Minterms (Output = 1)</strong><br>
+        Σm(${minterms.join(", ")||"None"})<br><br>
+        <strong>Maxterms (Output = 0)</strong><br>
+        ΠM(${maxterms.join(", ")||"None"})
+    `;
+}
+
+function renderSimplification(minterms,n){
+    const result=minimize(minterms,n);
+
+    document.getElementById("simplified").innerHTML=`
+        <strong>Minimized SOP Expression:</strong><br>
+        <span class="expression">${result.expression}</span>
+        <p class="note">
+            This is a minimized Sum of Products form.
+        </p>
+    `;
+
+    let html=`
+        <div class="step">
+            <strong>Step 1:</strong> Find the input combinations
+            that produce output 1.
+        </div>
+        <div class="step">
+            <strong>Step 2:</strong> Write the minterms:
+            ${minterms.join(", ")||"None"}.
+        </div>
+    `;
+
+    if(result.groups.length){
+        html+=`
+            <div class="step">
+                <strong>Step 3:</strong> Combine minterms that
+                differ in only one bit.
+                <br><br>
+                ${result.groups.map(g=>
+                    `${g.bits} → ${g.covered.join(", ")}`
+                ).join("<br>")}
+            </div>
+            <div class="step">
+                <strong>Step 4:</strong> Write the simplified
+                product terms and combine them using OR.
+                <br>
+                <span class="expression">${result.expression}</span>
+            </div>
+        `;
+    }else{
+        html+=`
+            <div class="step">
+                <strong>Step 3:</strong> The function is constant.
+                No grouping is required.
+            </div>
+        `;
+    }
+
+    document.getElementById("steps").innerHTML=html;
+}
+
+function escapeHTML(text){
+    return text.replace(/[&<>"']/g,c=>({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+    })[c]);
+}
+
+function clearAll(){
+    expressionInput.value="";
+    variableSelect.value="3";
+
+    document.getElementById("truthTable").innerHTML=
+        "<thead><tr><th>Enter an expression to begin</th></tr></thead>";
+
+    document.getElementById("terms").textContent=
+        "Your minterms and maxterms will appear here.";
+
+    document.getElementById("simplified").textContent=
+        "Your minimized expression will appear here.";
+
+    document.getElementById("steps").textContent=
+        "The solution steps will appear here.";
+
+    document.getElementById("error").style.display="none";
+}
+</script>
+
+</body>
+</html>
